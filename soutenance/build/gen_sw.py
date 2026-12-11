@@ -10,7 +10,7 @@ files.sort()
 hh=hashlib.sha1()
 for f in files: hh.update(open(os.path.join(root,f),'rb').read())
 h=hh.hexdigest()[:10]
-core=[f for f in files if not f.startswith('assets/img/fig/') and not f.startswith('assets/img/slides/')]
+core=[f for f in files if not f.startswith(('assets/img/fig/','assets/img/slides/','assets/vendor/'))]
 lazy=[f for f in files if f not in core]
 sw=f"""// Service worker : la plateforme fonctionne hors connexion après la première visite.
 const V = 'soutenance-{h}';

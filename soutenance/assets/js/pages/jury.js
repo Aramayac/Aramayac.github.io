@@ -1,7 +1,7 @@
 import {state, save, rateCard, LESSONS} from '../store.js';
 import {h, esc, answerHTML, shuffle, toast, I, LV, mmss, md} from '../ui.js';
 import {listen, analyze, keywords, tokens, speak, stopSpeak, canListen, canSpeak} from '../speech.js';
-import {hasKey, search, ask, systemPrompt, contextBlock, parseJSON, settingsPanel} from '../ai.js';
+import {hasAI as hasKey, search, ask, systemPrompt, contextBlock, parseJSON, settingsPanel} from '../ai.js';
 import {lessonQA} from './learn.js';
 import QA from '../../data/qa.js';
 
@@ -24,7 +24,7 @@ export function render(root, _, params) {
       </div>
       <div class="row"><label class="toggle"><input type="checkbox" data-v ${cfg.voice ? 'checked' : ''} ${canSpeak ? '' : 'disabled'}> Le jury lit la question à voix haute</label></div>
       ${!canListen ? '<p class="notice warn mt2">La reconnaissance vocale fonctionne dans Chrome ou Edge. Ici, vous répondrez à l\'écrit (l\'enregistrement audio reste possible si le micro est autorisé).</p>' : ''}
-      <div class="row mt3"><button class="btn orange" data-go>${I.mic} Commencer la simulation</button>${hasKey() ? '<span class="tag" style="color:var(--green)">Correction IA active</span>' : `<button class="btn ghost" data-ai>${I.key} Activer la correction IA</button>`}</div>
+      <div class="row mt3"><button class="btn orange" data-go>${I.mic} Commencer la simulation</button>${hasKey() ? '<span class="tag" style="color:var(--green)">Correction par IA libre active</span>' : `<button class="btn ghost" data-ai>${I.spark} Activer la correction par IA libre</button>`}</div>
       ${hist.length ? `<hr class="hr"><span class="kicker">Vos dernières réponses</span><p class="mt1">Score moyen sur les ${hist.length} dernières : <b class="num" style="font-size:24px">${Math.round(hist.reduce((a, x) => a + x.score, 0) / hist.length)} %</b></p>` : ''}
     </div></section></div>`);
   root.append(el);
@@ -130,10 +130,10 @@ function session(root, qs, cfg) {
   };
 
   const aiGrade = async (cur, text, refTxt, box, rec) => {
-    box.innerHTML = '<div class="card"><p class="pulse">L\'IA relit votre réponse et vos documents…</p></div>';
+    box.innerHTML = '<div class="card"><p class="pulse">L\'IA relit votre réponse et vos documents… (sur un PC sans carte graphique dédiée, comptez 20 à 60 secondes)</p></div>';
     try {
-      const ctx = await search(cur.q + ' ' + refTxt, 6);
-      const out = await ask({system: systemPrompt('ing', 'Tu joues un membre du jury exigeant mais bienveillant. Tu réponds en JSON strict, sans texte autour.'), maxTokens: 1200, json: true,
+      const ctx = await search(cur.q + ' ' + refTxt, 4);
+      const out = await ask({system: systemPrompt('ing', 'Tu joues un membre du jury exigeant mais bienveillant. Tu réponds en JSON strict, sans texte autour.'), maxTokens: 700, json: true,
         messages: [{role: 'user', content: `EXTRAITS :\n${contextBlock(ctx)}\n\nQUESTION DU JURY : ${cur.q}\nRÉPONSE DE RÉFÉRENCE : ${refTxt}\nRÉPONSE DE L'ÉTUDIANT (transcription orale, peut contenir des fautes de reconnaissance) : ${text || '(aucune réponse)'}\n\nÉvalue la réponse. Renvoie uniquement ce JSON : {"note": entier de 0 à 10, "verdict": "une phrase", "points_forts": ["..."], "manques": ["éléments de la référence absents"], "erreurs": ["affirmations fausses ou contraires au mémoire, sinon liste vide"], "reformulation": "la réponse idéale en 3 à 5 phrases, à dire à l'oral, fondée sur les extraits"}`}]});
       const j = parseJSON(out);
       rec.ai = j.note; rec.score = Math.round(j.note * 10);
@@ -144,13 +144,13 @@ function session(root, qs, cfg) {
         <p><b>Réponse idéale</b></p><p>${esc(j.reformulation || '')}</p>
         <div class="row mt1">${canSpeak ? `<button class="btn sm" style="background:#fff;color:var(--cobalt);border-color:#fff" data-sayref>${I.vol} Écouter la réponse idéale</button>` : ''}<button class="btn sm ghost" style="color:#fff;border-color:#fff" data-a="relance">Le jury relance</button></div></div>`;
       const sr = box.querySelector('[data-sayref]'); if (sr) sr.onclick = () => speak(j.reformulation || '');
-    } catch (err) { box.innerHTML = `<div class="notice warn">${esc(err.message === 'nokey' ? 'Ajoutez une clé API dans les réglages de l\'IA.' : err.message)}</div>`; }
+    } catch (err) { box.innerHTML = `<div class="notice warn">${esc(err.message === 'noai' ? 'Activez l\'IA dans les réglages.' : err.message)}</div>`; }
   };
 
   const relance = async (cur, text, box) => {
     box.insertAdjacentHTML('beforeend', '<p class="pulse mt1" data-rl>Le jury prépare une question de relance…</p>');
     try {
-      const ctx = await search(cur.q, 6);
+      const ctx = await search(cur.q, 4);
       const out = await ask({system: systemPrompt('ing', 'Tu joues un membre du jury. Réponds en JSON strict.'), json: true, maxTokens: 600,
         messages: [{role: 'user', content: `EXTRAITS :\n${contextBlock(ctx)}\n\nQuestion posée : ${cur.q}\nRéponse de l'étudiant : ${text}\n\nPose UNE question de relance courte et précise, comme un jury qui creuse un point faible, dont la réponse se trouve dans les extraits. JSON : {"question": "...", "attendu": "réponse attendue en 2 à 4 phrases, tirée des extraits"}`}]});
       const j = parseJSON(out); qs.splice(k + 1, 0, {id: 'r' + Date.now(), q: j.question, ref: j.attendu, lvl: null});

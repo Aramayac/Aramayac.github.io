@@ -29,9 +29,16 @@ Le site est statique : aucun serveur, aucune compilation.
 
 Pour tester en local : `python -m http.server 8000` dans ce dossier, puis ouvrir `http://localhost:8000`.
 
-## IA
+## IA (open source, sans clé)
 
-Sans clé, l'assistant cherche dans les documents et affiche les passages exacts. Avec une clé (Anthropic ou Google Gemini), il rédige les réponses et corrige les réponses du jury. La clé est enregistrée uniquement dans le navigateur de l'appareil ; elle n'est jamais dans le dépôt.
+Sans modèle, l'assistant cherche dans les documents (recherche BM25 locale) et affiche les passages exacts.
+
+Pour des réponses rédigées, deux moteurs libres et gratuits, choisis dans « Réglages de l'IA » :
+
+- **Dans le navigateur : [WebLLM](https://github.com/mlc-ai/web-llm)** (Apache-2.0, bibliothèque incluse dans `assets/vendor/web-llm/`). Un modèle Qwen (Apache-2.0) est téléchargé une fois depuis Hugging Face et tourne avec WebGPU (Chrome ou Edge à jour), puis hors connexion. Modèles proposés : Qwen2.5-1.5B (≈ 1,6 Go), Qwen2.5-3B (≈ 2,5 Go, recommandé), Qwen3.5-2B (≈ 2,2 Go), Qwen3-4B (≈ 3,4 Go).
+- **Sur le PC : [Ollama](https://ollama.com)** (MIT). Installer Ollama, autoriser le site avec `[Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS","https://aramayac.github.io","User")`, redémarrer Ollama, puis `ollama pull qwen2.5:3b`.
+
+Dans les deux cas, les extraits trouvés dans les documents sont donnés au modèle avec la consigne de ne rien inventer et de citer ses sources.
 
 ## Voix
 

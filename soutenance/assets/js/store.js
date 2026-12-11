@@ -16,12 +16,13 @@ export const DEFENSE = new Date('2026-12-19T08:00:00');
 const KEY = 'arama-soutenance-v1';
 const base = () => ({
   v: 1, lessons: {}, cards: {}, quiz: [], jury: [], oral: {slides: {}, runs: []}, games: {}, time: {days: {}, sessions: 0},
-  recall: [], settings: {theme: 'auto', pomoWork: 25, pomoBreak: 5, voice: true, ai: {provider: 'anthropic', key: '', model: 'claude-haiku-5-5', gmodel: 'gemini-2.5-flash'}}
+  recall: [], settings: {theme: 'auto', pomoWork: 25, pomoBreak: 5, voice: true, ai: {engine: 'off', wmodel: 'Qwen2.5-3B-Instruct', wready: '', omodel: 'qwen2.5:3b', ourl: 'http://localhost:11434'}}
 });
 let S;
 try { S = Object.assign(base(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = base(); }
 S.settings = Object.assign(base().settings, S.settings || {});
 S.settings.ai = Object.assign(base().settings.ai, S.settings.ai || {});
+['key', 'provider', 'model', 'gmodel'].forEach(k => delete S.settings.ai[k]); // anciennes clés API : effacées
 let timer = null;
 export const state = S;
 export function save() { clearTimeout(timer); timer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
