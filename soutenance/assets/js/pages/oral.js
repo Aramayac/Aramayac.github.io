@@ -1,3 +1,4 @@
+import {VERSION} from '../version.js';
 import {state, save} from '../store.js';
 import {h, esc, toast, I, mmss} from '../ui.js';
 import {listen, analyze, speak, stopSpeak, canListen, canSpeak, keywords, tokens} from '../speech.js';
@@ -10,7 +11,7 @@ import {bank, alt, focus, rules, conv, liaisons} from '../../data/conseils.js';
 let SCRIPT = S9, TOTAL = 0;
 const pickVersion = () => { SCRIPT = state.settings.scriptV === 'v8' ? S8 : S9; TOTAL = SCRIPT.reduce((a, s) => a + s.dur, 0); };
 pickVersion();
-const img = n => `assets/img/slides/${String(n).padStart(2, '0')}.jpg`;
+const img = n => `assets/img/slides/${String(n).padStart(2, '0')}.jpg?v=${VERSION}`;
 const TABS = [['slides', 'Diapositive par diapositive'], ['run', 'Répétition complète'], ['coach', 'Coaching'], ['breath', 'Respiration'], ['warm', 'Échauffement vocal']];
 
 export function render(root, _, params) {
