@@ -110,13 +110,13 @@ function session(root, qs, cfg) {
         <div class="${auto >= 60 ? 'good' : 'warn'}"><b>${auto}%</b><span>mots clés couverts</span></div>
         <div><b>${mmss(dur)}</b><span>durée</span></div>
         ${cfg.oral ? `<div class="${a.wpm >= 110 && a.wpm <= 160 ? 'good' : 'warn'}"><b>${a.wpm || '–'}</b><span>mots / minute</span></div><div class="${a.fill <= 2 ? 'good' : 'warn'}"><b>${a.fill}</b><span>mots parasites</span></div>` : ''}
-        ${text.trim() ? `<div class="${a.je ? 'warn' : 'good'}"><b>${a.je}</b><span>« je », « mon », « ma »</span></div>` : ''}
+        ${text.trim() ? `<div class="${a.je ? 'warn' : 'good'}"><b>${a.je}</b><span>« je », « mon », « ma » sur le travail ?</span></div>` : ''}
       </div>
       ${cfg.oral && s && !text.trim() ? '<p class="notice warn mt2">Aucune transcription reçue. Si vous avez parlé, la reconnaissance vocale (Chrome, Edge) a sans doute besoin d\'Internet ou de l\'autorisation du micro. Réécoutez-vous et évaluez-vous vous-même ci-dessous.</p>' : ''}
       ${url ? `<div class="mt2"><span class="kicker">Réécoutez-vous</span><audio controls src="${url}" class="mt1" style="width:100%"></audio></div>` : ''}
       <div class="grid g2 mt2">
         <div class="card"><span class="kicker">Votre réponse</span><p class="mt1">${text.trim() ? esc(text) : '<span class="muted">(aucune réponse)</span>'}</p>
-          ${a.je ? `<p class="o"><b>Au pluriel :</b> ${a.je} forme(s) au singulier détectée(s). L'établissement demande le « nous » : « nous avons », « notre maquette ».</p>` : ''}
+          ${a.je ? `<p class="o"><b>« Nous » ou « je » :</b> ${a.je} forme(s) au singulier détectée(s). Pour ce qui a été fait (choix, configuration, essais, résultats), dites « nous avons », « notre maquette » ; gardez « je » pour vous-même (« si je comprends bien votre question »).</p>` : ''}
           ${a.fill ? `<p class="muted">Mots parasites : ${Object.entries(a.fillers).map(([w, n]) => `« ${esc(w)} » × ${n}`).join(', ')}</p>` : ''}</div>
         <div class="card"><span class="kicker">Réponse de référence</span><div class="mt1">${Array.isArray(cur.ref) ? answerHTML(cur.ref) : `<p>${esc(cur.ref)}</p>`}</div></div>
       </div>
@@ -136,7 +136,7 @@ function session(root, qs, cfg) {
     try {
       const ctx = await search(cur.q + ' ' + refTxt, 4);
       const out = await ask({system: systemPrompt('ing', 'Tu joues un membre du jury exigeant mais bienveillant. Tu réponds en JSON strict, sans texte autour.'), maxTokens: 700, json: true,
-        messages: [{role: 'user', content: `EXTRAITS :\n${contextBlock(ctx)}\n\nQUESTION DU JURY : ${cur.q}\nRÉPONSE DE RÉFÉRENCE : ${refTxt}\nRÉPONSE DE L'ÉTUDIANT (transcription orale, peut contenir des fautes de reconnaissance) : ${text || '(aucune réponse)'}\n\nÉvalue la réponse. Renvoie uniquement ce JSON : {"note": entier de 0 à 10, "verdict": "une phrase", "points_forts": ["..."], "manques": ["éléments de la référence absents"], "erreurs": ["affirmations fausses ou contraires au mémoire, sinon liste vide"], "reformulation": "la réponse idéale en 3 à 5 phrases, à dire à l'oral, au « nous » (pluriel de modestie, accords au singulier), fondée sur les extraits"}`}]});
+        messages: [{role: 'user', content: `EXTRAITS :\n${contextBlock(ctx)}\n\nQUESTION DU JURY : ${cur.q}\nRÉPONSE DE RÉFÉRENCE : ${refTxt}\nRÉPONSE DE L'ÉTUDIANT (transcription orale, peut contenir des fautes de reconnaissance) : ${text || '(aucune réponse)'}\n\nÉvalue la réponse. Renvoie uniquement ce JSON : {"note": entier de 0 à 10, "verdict": "une phrase", "points_forts": ["..."], "manques": ["éléments de la référence absents"], "erreurs": ["affirmations fausses ou contraires au mémoire, sinon liste vide"], "reformulation": "la réponse idéale en 3 à 5 phrases, à dire à l'oral, avec « nous » pour le travail réalisé et « je » seulement pour l'orateur, fondée sur les extraits"}`}]});
       const j = parseJSON(out);
       rec.ai = j.note; rec.score = Math.round(j.note * 10);
       box.innerHTML = `<div class="card co"><div class="row sb"><span class="kicker" style="color:#fff">Correction de l'IA</span><span class="num" style="font-size:44px">${j.note}/10</span></div><p class="mt1"><b>${esc(j.verdict || '')}</b></p>

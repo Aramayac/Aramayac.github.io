@@ -18,7 +18,7 @@ export function render(root, _, params) {
   const el = h(`<div class="fade">
     <section class="pagehead"><div class="wrap"><span class="kicker">08 · Oral et script</span><h1>Parler avec aisance.</h1>
       <p class="lead">Votre présentation de 30 diapositives (environ ${Math.round(TOTAL / 60)} minutes au débit posé de 130 mots par minute), avec le script exact, le minutage, l'enregistrement de votre voix et les mesures : débit, mots parasites, pauses, part du script réellement dite.</p>
-      <div class="row mt2" data-ver><span class="muted" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Version du script</span><button class="chip" data-v="v9">v9 · au « nous » (demandée par l'établissement)</button><button class="chip" data-v="v8">v8 · au « je »</button></div>
+      <div class="row mt2" data-ver><span class="muted" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Version du script</span><button class="chip" data-v="v9">v10 · « nous » pour le travail (demandée par l'établissement)</button><button class="chip" data-v="v8">v8 · tout au « je »</button></div>
       <div class="chips mt2" data-tabs>${TABS.map(([k, t]) => `<button class="chip" data-t="${k}">${t}</button>`).join('')}</div></div></section>
     <div data-body></div></div>`);
   root.append(el);
@@ -30,7 +30,7 @@ export function render(root, _, params) {
   };
   const syncV = () => el.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (state.settings.scriptV || 'v9')));
   syncV();
-  el.querySelector('[data-ver]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; state.settings.scriptV = b.dataset.v; save(); pickVersion(); syncV(); draw(); toast(b.dataset.v === 'v9' ? 'Script au « nous » (v9).' : 'Script au « je » (v8).'); });
+  el.querySelector('[data-ver]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; state.settings.scriptV = b.dataset.v; save(); pickVersion(); syncV(); draw(); toast(b.dataset.v === 'v9' ? 'Script v10 : « nous » pour le travail.' : 'Script v8 : tout au « je ».'); });
   el.querySelector('[data-tabs]').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/oral?t=' + tab); draw(); } });
   draw();
   return () => { try { cl && cl(); } catch (e) {} stopSpeak(); };
@@ -111,7 +111,7 @@ function slides(body, params) {
         clearInterval(S.int); const r = await S.stop(); S = null; btn.innerHTML = `${I.mic} Recommencer`; live.classList.add('hide');
         if (r.err === 'micro' && !r.text) { stage.querySelector('[data-res]').innerHTML = '<p class="notice warn">Micro inaccessible : autorisez-le dans le navigateur.</p>'; return; }
         const heard = canListen && !!r.text.trim();
-        const ref = s.say.join(' ') + ' ' + (s.tr || ''); const m = analyze(r.text, r.dur, heard ? ref : '');
+        const ref = s.say.join(' ') + ' ' + (s.tr || ''); const m = analyze(r.text, r.dur, heard ? ref : ''); const jeRef = analyze(ref, 60).je;
         const st = state.oral.slides[n] = state.oral.slides[n] || {reps: 0}; st.reps++; st.dur = Math.round(r.dur); if (m.cov != null) st.cov = Math.max(st.cov || 0, m.cov); save();
         const diff = Math.round(r.dur - s.dur);
         stage.querySelector('[data-res]').innerHTML = `<div class="metrics">
@@ -119,7 +119,7 @@ function slides(body, params) {
           ${heard ? `<div class="${m.wpm >= 110 && m.wpm <= 150 ? 'good' : 'warn'}"><b>${m.wpm}</b><span>mots / min (cible 130)</span></div>
           <div class="${m.cov >= 75 ? 'good' : 'warn'}"><b>${m.cov ?? '–'}%</b><span>du script dit</span></div>
           <div class="${m.fill <= 1 ? 'good' : 'warn'}"><b>${m.fill}</b><span>mots parasites</span></div>
-          <div class="${m.je ? 'warn' : 'good'}"><b>${m.je}</b><span>« je » au lieu de « nous »</span></div>` : ''}
+          <div class="${m.je > jeRef ? 'warn' : 'good'}"><b>${m.je}</b><span>« je / mon / ma » (script : ${jeRef})</span></div>` : ''}
           <div><b>${r.pauses}</b><span>pauses marquées</span></div></div>
           ${canListen && !heard ? '<p class="notice warn mt2">Aucune transcription reçue : la reconnaissance vocale de Chrome et Edge a besoin d\'Internet et du micro autorisé. Le chronométrage et l\'enregistrement restent valables.</p>' : ''}
           ${r.blob ? `<audio controls class="mt2" style="width:100%" src="${URL.createObjectURL(r.blob)}"></audio>` : ''}
@@ -194,17 +194,17 @@ function run(body) {
 // ------------------------------------------------------------ coaching
 function coachTab(body) {
   body.append(h(`<section class="sec alt"><div class="wrap">
-    <div class="head"><div><span class="kicker">Exigence de l'établissement</span><h2 class="mt1">Parler au « nous ».</h2></div><p>Un pluriel de modestie qui associe votre encadreur. Il dure de la première phrase à la dernière réponse au jury. Le compteur « je » de l'enregistrement et de la simulation de jury vous signale chaque oubli.</p></div>
+    <div class="head"><div><span class="kicker">Exigence de l'établissement</span><h2 class="mt1">« Nous » ou « je ».</h2></div><p>« Nous » pour le travail réalisé avec votre encadreur : problématique, choix, configuration, essais, résultats. « Je » pour vous, l'orateur : votre nom, l'annonce du plan, la conclusion, les remerciements. Une seule personne par phrase.</p></div>
     <div class="grid g2">
-      <div class="card"><span class="no">LES SEPT RÈGLES</span><ul class="keys mt1">${rules.map(([a, b]) => `<li><b>${esc(a)}.</b> <span style="font-weight:400">${esc(b)}</span></li>`).join('')}</ul></div>
+      <div class="card"><span class="no">LES RÈGLES</span><ul class="keys mt1">${rules.map(([a, b]) => `<li><b>${esc(a)}.</b> <span style="font-weight:400">${esc(b)}</span></li>`).join('')}</ul></div>
       <div class="stack">
-        <div class="card"><span class="no">DU « JE » AU « NOUS »</span><div class="tblwrap mt1"><table class="tbl"><tbody>${conv.map(([a, b]) => `<tr><td style="color:var(--red);text-decoration:line-through;text-decoration-color:rgba(208,43,43,.4)">${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><span class="no">CE QUI CHANGE DANS LE SCRIPT</span><div class="tblwrap mt1"><table class="tbl"><tbody>${conv.map(([a, b]) => `<tr><td style="color:var(--red);text-decoration:line-through;text-decoration-color:rgba(208,43,43,.4)">${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></div></div>
         <div class="card dark"><span class="no" style="color:var(--orange)">LIAISONS OBLIGATOIRES</span><ul class="keys mt1">${liaisons.map(x => `<li style="border-color:#2a2a30">${esc(x)}</li>`).join('')}</ul>${canSpeak ? `<button class="btn sm mt1" style="background:#fff;color:#111;border-color:#fff" data-sayl>${I.vol} Écouter</button>` : ''}</div>
       </div>
     </div>
   </div></section>`));
   body.append(h(`<section class="sec"><div class="wrap">
-    <div class="head"><div><span class="kicker">Banque de transitions</span><h2 class="mt1">Enchaîner sans réciter.</h2></div><p>Pour varier une transition ou rattraper un enchaînement oublié. Toutes sont au pluriel. Gardez une seule version par diapositive le jour J.</p></div>
+    <div class="head"><div><span class="kicker">Banque de transitions</span><h2 class="mt1">Enchaîner sans réciter.</h2></div><p>Pour varier une transition ou rattraper un enchaînement oublié : « nous » pour le travail, « je » ou une tournure neutre pour l'orateur. Gardez une seule version par diapositive le jour J.</p></div>
     <div class="grid g3">${bank.map(([t, items]) => `<div class="card"><h3 style="font-size:22px">${esc(t)}</h3><ul class="keys mt1">${items.map(x => `<li style="font-weight:400">${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
     <div class="notice warn mt2"><b>À remplacer par une pause :</b> « euh », « donc » en début de phrase, « voilà », « du coup », « en fait », « bon ».</div>
   </div></section>`));

@@ -119,7 +119,7 @@ Règles :
 2. Si la réponse n'est pas dans les extraits, écris : « Ce point n'est pas dans ton mémoire ni dans tes documents. » Puis conseille de dire au jury : « Nous ne l'avons pas mesuré dans ce travail, mais voici comment nous procéderions. »
 3. Après chaque information, indique sa source entre crochets, par exemple [2].
 4. Réponds en français, tutoie Yacouba, phrases courtes, pas de tiret cadratin.
-6. Toute phrase que Yacouba doit dire au jury est formulée au « nous » (pluriel de modestie exigé par l'établissement), avec les accords au singulier : « nous avons mesuré », « nous sommes convaincu ».
+6. Dans les phrases que Yacouba doit dire au jury : « nous » pour le travail réalisé avec son encadreur (problématique, choix, configuration, essais, résultats, mémoire), avec les accords au singulier (« nous avons mesuré », « nous sommes convaincu ») ; « je » pour lui-même en tant qu'orateur (présentation personnelle, annonce du plan, reformulation d'une question, remerciements). Pas de « nous » partout.
 5. ${LEVEL[level] || LEVEL.tech}
 ${extra}`;
 }

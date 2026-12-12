@@ -29,7 +29,7 @@ export const coach = [
     "Ne cliquez qu'après avoir prononcé la transition."
   ]},
   {id: "reponse", t: "Répondre au jury : la méthode en 4 temps", src: "Guide de soutenance, section 14", pts: [
-    "1. Reformuler : « Si nous comprenons bien, vous nous demandez pourquoi... »",
+    "1. Reformuler : « Si je comprends bien, vous me demandez pourquoi... »",
     "2. Répondre directement, en une phrase.",
     "3. Justifier par une raison technique.",
     "4. Prouver par une page : « On le voit sur la Figure 3.7. »",
@@ -37,11 +37,11 @@ export const coach = [
     "Si le jury critique un choix : remerciez, reconnaissez ce qui est juste, rappelez la contrainte (budget, RAM, périmètre de licence), proposez l'amélioration."
   ]},
   {id: "secours", t: "Phrases de secours", src: "Script v8, section 9", pts: [
-    "Trou de mémoire : « Reprenons : sur cette diapositive, ce qu'il faut retenir, c'est… », puis lisez le titre et repartez.",
+    "Trou de mémoire : « Je reprends : sur cette diapositive, ce qu'il faut retenir, c'est… », puis lisez le titre et repartez.",
     "Capture illisible au projecteur : « La capture montre que… », et dites le résultat. Le jury peut la retrouver dans le mémoire.",
-    "Erreur de chiffre : « Pardon, nous rectifions : c'est… ». Corriger calmement inspire plus confiance que d'hésiter.",
+    "Erreur de chiffre : « Pardon, je corrige : c'est… ». Corriger calmement inspire plus confiance que d'hésiter.",
     "Hors sujet : regardez la diapositive et dites « Pour revenir à ce que montre l'écran… ».",
-    "Clic trop rapide : « Revenons un instant sur la diapositive précédente. » Un retour en arrière n'est pas une faute."
+    "Clic trop rapide : « Je reviens un instant sur la diapositive précédente. » Un retour en arrière n'est pas une faute."
   ]},
   {id: "retard", t: "Si vous êtes en retard", src: "Script v8, sections 4 et 8", pts: [
     "Trois points de contrôle : fin de la diapositive 10, fin de la 22, fin de la 30. Le minuteur de répétition vous les affiche.",
@@ -51,9 +51,9 @@ export const coach = [
   ]},
   {id: "fin", t: "Finir sans conclure trop tôt", src: "Script v8, section 3", pts: [
     "Fin de la 25 : « Avant de conclure, faisons le bilan. » Le « avant de » annonce la fin sans la commencer.",
-    "Bilan = nous regardons en arrière ; perspectives = nous regardons devant ; conclusion = nous résumons en une phrase.",
+    "Bilan = je regarde en arrière ; perspectives = je regarde devant ; conclusion = je résume en une phrase.",
     "Diapositive 29 : une phrase, une pause, puis la phrase sur la sécurité conçue dès le départ.",
-    "Diapositive 30 : « Nous vous remercions pour votre attention. Nous sommes à votre disposition pour répondre à vos questions. » Puis silence."
+    "Diapositive 30 : « Je vous remercie pour votre attention. Je suis à votre disposition pour répondre à vos questions. » Puis silence."
   ]}
 ];
 
