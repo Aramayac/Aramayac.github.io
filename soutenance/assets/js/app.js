@@ -58,4 +58,10 @@ addEventListener('hashchange', route);
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } });
 route();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Mise à jour automatique : dès qu'une nouvelle version du site est installée, la page se recharge une fois.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); setInterval(() => reg.update(), 30 * 60e3); }).catch(() => {});
+}
+import('./version.js').then(v => { const f = document.querySelector('.foot .wrap'); if (f) f.insertAdjacentHTML('beforeend', `<span>Version du ${v.BUILT}</span>`); }).catch(() => {});
