@@ -3,9 +3,13 @@ import {h, esc, toast, I, mmss} from '../ui.js';
 import {listen, analyze, speak, stopSpeak, canListen, canSpeak, keywords, tokens} from '../speech.js';
 import {breathing} from '../timer.js';
 import {coach, virelangues} from '../../data/coach.js';
-import SCRIPT from '../../data/script.js';
+import S9 from '../../data/script.js';
+import S8 from '../../data/script_v8.js';
+import {bank, alt, focus, rules, conv, liaisons} from '../../data/conseils.js';
 
-const TOTAL = SCRIPT.reduce((a, s) => a + s.dur, 0);
+let SCRIPT = S9, TOTAL = 0;
+const pickVersion = () => { SCRIPT = state.settings.scriptV === 'v8' ? S8 : S9; TOTAL = SCRIPT.reduce((a, s) => a + s.dur, 0); };
+pickVersion();
 const img = n => `assets/img/slides/${String(n).padStart(2, '0')}.jpg`;
 const TABS = [['slides', 'Diapositive par diapositive'], ['run', 'Répétition complète'], ['coach', 'Coaching'], ['breath', 'Respiration'], ['warm', 'Échauffement vocal']];
 
@@ -14,6 +18,7 @@ export function render(root, _, params) {
   const el = h(`<div class="fade">
     <section class="pagehead"><div class="wrap"><span class="kicker">08 · Oral et script</span><h1>Parler avec aisance.</h1>
       <p class="lead">Votre présentation de 30 diapositives (environ ${Math.round(TOTAL / 60)} minutes au débit posé de 130 mots par minute), avec le script exact, le minutage, l'enregistrement de votre voix et les mesures : débit, mots parasites, pauses, part du script réellement dite.</p>
+      <div class="row mt2" data-ver><span class="muted" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Version du script</span><button class="chip" data-v="v9">v9 · au « nous » (demandée par l'établissement)</button><button class="chip" data-v="v8">v8 · au « je »</button></div>
       <div class="chips mt2" data-tabs>${TABS.map(([k, t]) => `<button class="chip" data-t="${k}">${t}</button>`).join('')}</div></div></section>
     <div data-body></div></div>`);
   root.append(el);
@@ -23,6 +28,9 @@ export function render(root, _, params) {
     el.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     cl = ({slides, run, coach: coachTab, breath, warm})[tab](body, params);
   };
+  const syncV = () => el.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (state.settings.scriptV || 'v9')));
+  syncV();
+  el.querySelector('[data-ver]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; state.settings.scriptV = b.dataset.v; save(); pickVersion(); syncV(); draw(); toast(b.dataset.v === 'v9' ? 'Script au « nous » (v9).' : 'Script au « je » (v8).'); });
   el.querySelector('[data-tabs]').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/oral?t=' + tab); draw(); } });
   draw();
   return () => { try { cl && cl(); } catch (e) {} stopSpeak(); };
@@ -64,6 +72,8 @@ function slides(body, params) {
         ${s.ex ? `<div class="analog mt1"><b>Image concrète</b>${esc(s.ex)}</div>` : ''}
         ${s.tip ? `<p><b>Conseil.</b> ${esc(s.tip)}</p>` : ''}
         ${s.q ? `<p><b>Si on vous demande.</b> ${esc(s.q)}</p>` : ''}
+        ${focus[s.n] ? `<div class="card mt1" style="border-left:4px solid var(--cobalt)"><span class="kicker">Phrase de secours</span><p class="mt1" style="color:var(--fg);font-weight:600">${esc(focus[s.n][0])}</p><p class="muted mb0" style="font-size:13px">Mot à appuyer : <b>${esc(focus[s.n][1])}</b>. En cas de trou de mémoire : cette phrase, la transition, puis clic.</p></div>` : ''}
+        ${alt[s.n] ? `<p class="mt1"><b>Transition de rechange.</b> <i>${esc(alt[s.n])}</i></p>` : ''}
         ${(s.src || []).map(x => `<p class="muted" style="font-size:13px"><b>Source.</b> ${esc(x)}</p>`).join('')}
       </div>
       <div>
@@ -108,7 +118,8 @@ function slides(body, params) {
           <div class="${Math.abs(diff) <= s.dur * .2 ? 'good' : 'warn'}"><b>${mmss(r.dur)}</b><span>${diff > 0 ? '+' + diff + ' s sur la cible' : diff < 0 ? diff + ' s sous la cible' : 'pile la cible'}</span></div>
           ${heard ? `<div class="${m.wpm >= 110 && m.wpm <= 150 ? 'good' : 'warn'}"><b>${m.wpm}</b><span>mots / min (cible 130)</span></div>
           <div class="${m.cov >= 75 ? 'good' : 'warn'}"><b>${m.cov ?? '–'}%</b><span>du script dit</span></div>
-          <div class="${m.fill <= 1 ? 'good' : 'warn'}"><b>${m.fill}</b><span>mots parasites</span></div>` : ''}
+          <div class="${m.fill <= 1 ? 'good' : 'warn'}"><b>${m.fill}</b><span>mots parasites</span></div>
+          <div class="${m.je ? 'warn' : 'good'}"><b>${m.je}</b><span>« je » au lieu de « nous »</span></div>` : ''}
           <div><b>${r.pauses}</b><span>pauses marquées</span></div></div>
           ${canListen && !heard ? '<p class="notice warn mt2">Aucune transcription reçue : la reconnaissance vocale de Chrome et Edge a besoin d\'Internet et du micro autorisé. Le chronométrage et l\'enregistrement restent valables.</p>' : ''}
           ${r.blob ? `<audio controls class="mt2" style="width:100%" src="${URL.createObjectURL(r.blob)}"></audio>` : ''}
@@ -182,6 +193,22 @@ function run(body) {
 
 // ------------------------------------------------------------ coaching
 function coachTab(body) {
+  body.append(h(`<section class="sec alt"><div class="wrap">
+    <div class="head"><div><span class="kicker">Exigence de l'établissement</span><h2 class="mt1">Parler au « nous ».</h2></div><p>Un pluriel de modestie qui associe votre encadreur. Il dure de la première phrase à la dernière réponse au jury. Le compteur « je » de l'enregistrement et de la simulation de jury vous signale chaque oubli.</p></div>
+    <div class="grid g2">
+      <div class="card"><span class="no">LES SEPT RÈGLES</span><ul class="keys mt1">${rules.map(([a, b]) => `<li><b>${esc(a)}.</b> <span style="font-weight:400">${esc(b)}</span></li>`).join('')}</ul></div>
+      <div class="stack">
+        <div class="card"><span class="no">DU « JE » AU « NOUS »</span><div class="tblwrap mt1"><table class="tbl"><tbody>${conv.map(([a, b]) => `<tr><td style="color:var(--red);text-decoration:line-through;text-decoration-color:rgba(208,43,43,.4)">${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card dark"><span class="no" style="color:var(--orange)">LIAISONS OBLIGATOIRES</span><ul class="keys mt1">${liaisons.map(x => `<li style="border-color:#2a2a30">${esc(x)}</li>`).join('')}</ul>${canSpeak ? `<button class="btn sm mt1" style="background:#fff;color:#111;border-color:#fff" data-sayl>${I.vol} Écouter</button>` : ''}</div>
+      </div>
+    </div>
+  </div></section>`));
+  body.append(h(`<section class="sec"><div class="wrap">
+    <div class="head"><div><span class="kicker">Banque de transitions</span><h2 class="mt1">Enchaîner sans réciter.</h2></div><p>Pour varier une transition ou rattraper un enchaînement oublié. Toutes sont au pluriel. Gardez une seule version par diapositive le jour J.</p></div>
+    <div class="grid g3">${bank.map(([t, items]) => `<div class="card"><h3 style="font-size:22px">${esc(t)}</h3><ul class="keys mt1">${items.map(x => `<li style="font-weight:400">${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="notice warn mt2"><b>À remplacer par une pause :</b> « euh », « donc » en début de phrase, « voilà », « du coup », « en fait », « bon ».</div>
+  </div></section>`));
+  body.querySelector('[data-sayl]')?.addEventListener('click', () => speak('Nous avons. Nous arrêtons D C 1. Nous en retenons trois. Nous y reviendrons. Nous assumons.'));
   body.append(h(`<section class="sec"><div class="wrap">
     <div class="head"><div><span class="kicker">Coaching</span><h2 class="mt1">Voix, ton, regard, réponses.</h2></div><p>Les règles marquées « Script v8 » ou « Guide de soutenance » viennent de vos documents ; les autres sont des pratiques reconnues de prise de parole.</p></div>
     <div class="grid g2">${coach.map((c, i) => `<div class="card ${i === 4 ? 'co' : ''}"><span class="no" ${i === 4 ? 'style="color:#fff"' : ''}>${String(i + 1).padStart(2, '0')} · ${esc(c.src)}</span><h3>${esc(c.t)}</h3><ul class="keys mt1">${c.pts.map(p => `<li style="${i === 4 ? 'border-color:rgba(255,255,255,.25)' : ''}">${esc(p)}</li>`).join('')}</ul></div>`).join('')}</div>

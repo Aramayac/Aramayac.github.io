@@ -17,7 +17,7 @@ export default [
   ing: [
     "Apport par rapport aux travaux cités, à formuler exactement ainsi : 1) une haute disponibilité portée par le pare-feu lui-même (CARP), 2) la détection et la prévention d'intrusions avec Suricata, 3) une évaluation par des essais mesurés et un audit technique.",
     "Sources du contexte : Ministère des Postes et des Télécommunications (2016) pour Sénégal numérique 2025 ; INTERPOL (mars 2023) pour la menace. Ne pas citer d'autres chiffres que ceux du mémoire ou du script (le script cite aussi INTERPOL 2025 et IBM 2025, avec leurs sources).",
-    "Piège classique : « Ce constat est-il prouvé ? ». Réponse : il est documenté par INTERPOL 2023, et c'est un constat de terrain, pas une statistique que j'ai mesurée moi-même."
+    "Piège classique : « Ce constat est-il prouvé ? ». Réponse : il est documenté par INTERPOL 2023, et c'est un constat de terrain, pas une statistique que nous avons mesurée nous-même."
   ],
   keys: ["Réseaux fonctionnels mais exposés", "3 défauts : pas de DMZ, réseau plat, pas de supervision", "Sources : Sénégal numérique 2025, INTERPOL 2023", "3 apports : CARP, Suricata, évaluation mesurée"],
   figs: [],
@@ -33,7 +33,7 @@ export default [
   analog: "Protéger un immeuble de bureaux : séparer les étages (segmentation), installer des caméras (détection), donner un badge à chacun (identités) et avoir un gardien qui regarde les écrans (supervision).",
   simple: [
     "La question de départ est simple : comment construire un réseau d'entreprise sûr, avec surtout des logiciels gratuits, et qu'une petite équipe peut entretenir ?",
-    "Pour y répondre, je l'ai découpée en quatre problèmes : séparer les services de l'entreprise, repérer les attaques, contrôler qui a le droit de faire quoi, et surveiller l'état du réseau en permanence."
+    "Pour y répondre, nous l'avons découpée en quatre problèmes : séparer les services de l'entreprise, repérer les attaques, contrôler qui a le droit de faire quoi, et surveiller l'état du réseau en permanence."
   ],
   tech: [
     "Problématique exacte : « Comment concevoir et sécuriser, selon le principe du Security by Design, une infrastructure réseau d'entreprise reposant en priorité sur des solutions open-source, tout en restant maintenable par une équipe technique locale de taille réduite ? »",
@@ -59,7 +59,7 @@ export default [
   simple: [
     "J'ai fixé un but principal : concevoir, construire sur ordinateur et tester un réseau d'entreprise protégé.",
     "Puis quatre objectifs précis, chacun avec une preuve à obtenir. Par exemple : une attaque de repérage doit être détectée et bloquée en moins de 10 secondes.",
-    "J'ai aussi dit clairement ce que je ne fais pas : pas de vrai matériel, pas d'étude juridique, pas de SIEM (un gros outil qui rassemble tous les journaux)."
+    "Nous avons aussi dit clairement ce que nous ne faisons pas : pas de vrai matériel, pas d'étude juridique, pas de SIEM (un gros outil qui rassemble tous les journaux)."
   ],
   tech: [
     "OS1 Segmentation : zones WAN, DMZ, LAN séparées par un pare-feu. Indicateur : tous les flux non autorisés testés sont bloqués et journalisés.",
@@ -139,7 +139,7 @@ export default [
   sum: "Cinq critères, quatre comparaisons, une synthèse des outils retenus.",
   analog: "Acheter une voiture pour un taxi : on compare prix, solidité, facilité d'entretien, disponibilité des pièces et des garagistes. On ne prend pas la plus chère, on prend la plus adaptée.",
   simple: [
-    "Avant de choisir mes outils, je les ai comparés selon cinq questions : combien ça coûte, est-ce facile à gérer, est-ce solide, est-ce que la communauté le met à jour, est-ce bien documenté ?",
+    "Avant de choisir nos outils, nous les avons comparés selon cinq questions : combien ça coûte, est-ce facile à gérer, est-ce solide, est-ce que la communauté le met à jour, est-ce bien documenté ?",
     "Résultat : pfSense pour le pare-feu, Suricata pour repérer les attaques, Active Directory pour les comptes, Zabbix pour surveiller, et des outils d'audit gratuits. Tout est gratuit sauf Active Directory, choisi parce que c'est le standard en entreprise."
   ],
   tech: [

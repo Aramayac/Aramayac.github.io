@@ -79,7 +79,8 @@ export function analyze(text, dur, ref = '') {
   for (const f of remplissage) { const re = new RegExp(`\\s${norm(f)}\\s`, 'g'); const c = (t.match(re) || []).length; if (c) { fillers[f] = c; fill += c; } }
   let cov = null, missing = [];
   if (ref) { const k = keywords(ref); const said = new Set(tokens(text)); const hit = k.filter(w => said.has(w)); cov = k.length ? Math.round(hit.length / k.length * 100) : null; missing = k.filter(w => !said.has(w)); }
-  return {n, wpm, fill, fillers, cov, missing};
+  const je = (t.match(/\s(je|j|moi|mon|ma|mes)(?=\s)/g) || []).length;
+  return {n, wpm, fill, fillers, cov, missing, je};
 }
 
 const STOP = new Set('le la les un une des du de d l et ou a au aux en dans sur pour par avec sans ce cet cette ces qui que quoi dont ou est sont etre ete fait faire il elle ils elles on nous vous je tu me te se mon ma mes ton ta tes son sa ses leur leurs notre nos votre vos y ne pas plus moins tres tout tous toute toutes si mais donc car ni or comme puis alors ainsi aussi bien deja encore entre vers chez apres avant depuis pendant sous lors cela ca ceci celui celle ceux celles meme autre autres chaque quand comment pourquoi peut peuvent doit doivent etait avait avons avez ont ai as sera seront voici voila c s n m j qu lui eux'.split(' '));

@@ -6,7 +6,7 @@ export default [
   analog: "Un vigile qui regarde passer chaque visiteur avec un carnet de signalements. S'il voit quelqu'un essayer toutes les portes une à une, il donne l'alerte, puis note son nom sur la liste des interdits d'entrée.",
   simple: [
     "Suricata observe tout ce qui passe par le pare-feu et le compare à une liste de comportements d'attaque connus.",
-    "Un attaquant commence souvent par « frapper à toutes les portes » pour voir lesquelles sont ouvertes : c'est le balayage de ports. J'ai écrit ma propre règle : si une même machine envoie 20 demandes de connexion en 10 secondes, on la bloque.",
+    "Un attaquant commence souvent par « frapper à toutes les portes » pour voir lesquelles sont ouvertes : c'est le balayage de ports. Nous avons écrit notre propre règle : si une même machine envoie 20 demandes de connexion en 10 secondes, on la bloque.",
     "Résultat mesuré : alerte 5 secondes après le début de l'attaque, attaquant bloqué une seconde plus tard."
   ],
   tech: [
@@ -57,7 +57,7 @@ export default [
   sum: "NIST SP 800-115, seuls 25, 80 et 443 ouverts, refus prouvés et journalisés.",
   analog: "Un contrôle technique de voiture : on ne démonte pas le moteur, mais on vérifie méthodiquement freins, phares, pneus, et on note chaque point avant et après réparation.",
   simple: [
-    "Je me suis mis à la place d'un attaquant sur Internet, avec un ordinateur d'attaque (Kali), et j'ai vérifié ce qu'il pouvait voir.",
+    "Nous nous sommes mis à la place d'un attaquant sur Internet, avec un ordinateur d'attaque (Kali), et nous avons vérifié ce qu'il pouvait voir.",
     "Résultat : seules trois portes sont ouvertes, le web (80 et 443) et le courrier (25). Les portes d'administration (22, 445, 3389) sont fermées, et chaque tentative est notée dans le journal du pare-feu.",
     "J'ai aussi vérifié de l'intérieur qu'un employé ne peut pas atteindre les serveurs d'administration, et que le serveur public ne peut pas atteindre l'annuaire."
   ],
@@ -110,8 +110,8 @@ export default [
   sum: "Quatre objectifs atteints sur la maquette, huit limites assumées, neuf recommandations.",
   analog: "Un bulletin scolaire honnête : les notes obtenues, mais aussi la remarque « peut mieux faire en… ». Un jury fait confiance à celui qui connaît ses faiblesses.",
   simple: [
-    "Les quatre objectifs sont atteints, mais je précise toujours : sur la maquette, et sur les essais réalisés.",
-    "J'annonce moi-même ce que je n'ai pas fait : pas de test sur du vrai matériel, pas de mesure des fausses alertes, pas d'attaque poussée. Et je propose la suite."
+    "Les quatre objectifs sont atteints, mais nous précisons toujours : sur la maquette, et sur les essais réalisés.",
+    "Nous annonçons nous-même ce que nous n'avons pas fait : pas de test sur du vrai matériel, pas de mesure des fausses alertes, pas d'attaque poussée. Et nous proposons la suite."
   ],
   tech: [
     "OS1 atteint sur les flux testés ; OS2 atteint (alerte 5 s, blocage 6 s, faux positifs non mesurés) ; OS3 atteint (réplication, DC2 seul, gpresult, verrouillage) ; OS4 atteint (9 hôtes, alerte mail ; surface réduite à 3 ports, TLS, HSTS, SMTP durcis).",
@@ -119,7 +119,7 @@ export default [
   ],
   ing: [
     "Recommandations : HSTS en production ; route persistante sur la machine d'audit et procédure de rechargement Suricata ; vérifier l'horloge partout ; étendre le blocage aux ET SCAN après réglage mesuré ; sauvegarder les exports pfSense et le projet GNS3 chiffrés, révoquer le mot de passe d'application ; sauvegarder et tester la restauration de l'AD ; shutdown de Fa1/3 à Fa1/15 ; VLAN de gestion ; SIEM.",
-    "Formule de jury : « Je ne l'ai pas mesuré dans ce travail, mais voici comment je procéderais... ». Un jury pardonne une lacune, pas une invention.",
+    "Formule de jury : « Nous ne l'avons pas mesuré dans ce travail, mais voici comment nous procéderions... ». Un jury pardonne une lacune, pas une invention.",
     "Méthode pour une critique : remercier, reconnaître ce qui est juste, rappeler la contrainte (budget, RAM, périmètre), proposer l'amélioration. Exemple : SW-WAN point unique de défaillance, HA portée sur le pare-feu, en production on double routeur et switch WAN."
   ],
   keys: ["4 objectifs atteints sur la maquette", "OS1 : sur les flux testés", "8 limites, 9 recommandations", "Faux positifs non mesurés", "Réplication ≠ sauvegarde"],
@@ -160,7 +160,7 @@ export default [
   sum: "La réponse à la problématique, en une phrase, et la suite du travail.",
   analog: "Un prototype de voiture qui a passé tous ses tests sur circuit : il prouve que le concept fonctionne, mais il faut encore les essais sur route réelle avant la série.",
   simple: [
-    "Oui, on peut construire un réseau d'entreprise bien protégé avec surtout des logiciels gratuits et du matériel modeste. Je l'ai prouvé sur une maquette.",
+    "Oui, on peut construire un réseau d'entreprise bien protégé avec surtout des logiciels gratuits et du matériel modeste. Nous l'avons prouvé sur une maquette.",
     "La suite : tester sur du vrai matériel, mesurer les fausses alertes, faire une vraie attaque contrôlée, centraliser les journaux, ajouter un deuxième facteur d'authentification et un accès à distance sécurisé."
   ],
   tech: [

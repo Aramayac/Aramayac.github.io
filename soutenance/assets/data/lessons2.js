@@ -32,9 +32,9 @@ export default [
   sum: "Quatorze équipements, 14 Go de mémoire, GNS3 qui pilote VMware.",
   analog: "Une maquette de train électrique : les rails, les gares et les signaux sont réels en miniature. On peut provoquer un accident sans blesser personne.",
   simple: [
-    "Je n'ai pas acheté de matériel : tout tourne sur un seul ordinateur, avec des machines virtuelles (des ordinateurs simulés à l'intérieur de l'ordinateur).",
+    "Nous n'avons pas acheté de matériel : tout tourne sur un seul ordinateur, avec des machines virtuelles (des ordinateurs simulés à l'intérieur de l'ordinateur).",
     "Un logiciel, GNS3, dessine le réseau et relie ces machines comme avec de vrais câbles. Un autre, VMware, fait tourner les machines.",
-    "Avantage : je peux tout casser pour tester (arrêter un pare-feu, lancer une attaque) sans risque pour une vraie entreprise."
+    "Avantage : nous pouvons tout casser pour tester (arrêter un pare-feu, lancer une attaque) sans risque pour une vraie entreprise."
   ],
   tech: [
     "VMware Workstation Pro (hyperviseur de type 2) exécute les VM ; GNS3 orchestre la topologie et importe chaque VM comme nœud « VMware VM ».",
@@ -141,7 +141,7 @@ export default [
   simple: [
     "Depuis Internet, on ne voit qu'une adresse. Le routeur renvoie les demandes web et mail vers le bon serveur : c'est la traduction d'adresses.",
     "Dans l'autre sens, quand un employé va sur Internet, il sort avec l'adresse du pare-feu : on ne voit pas son adresse interne.",
-    "Pour que les règles restent lisibles, je donne des noms aux groupes d'adresses et de ports, par exemple WEB_PORTS pour 80 et 443."
+    "Pour que les règles restent lisibles, nous donnons des noms aux groupes d'adresses et de ports, par exemple WEB_PORTS pour 80 et 443."
   ],
   tech: [
     "RTR-WAN redirige statiquement TCP 25, 80, 443 vers la VIP WAN du cluster, puis vers SRV-DMZ (192.168.10.10). Le NAT sortant du cluster remplace l'adresse des postes internes par la VIP WAN.",
