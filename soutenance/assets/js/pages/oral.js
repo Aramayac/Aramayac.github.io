@@ -1,7 +1,7 @@
 import {VERSION} from '../version.js';
 import {state, save} from '../store.js';
 import {h, esc, toast, I, mmss} from '../ui.js';
-import {listen, analyze, speak, stopSpeak, canListen, canSpeak, keywords, tokens} from '../speech.js';
+import {listen, analyze, speak, stopSpeak, canListen, canSpeak, keywords, tokens, silentNote, micMode, MIC_MODES} from '../speech.js';
 import {breathing} from '../timer.js';
 import {coach, virelangues} from '../../data/coach.js';
 import S9 from '../../data/script.js';
@@ -87,6 +87,7 @@ function slides(body, params) {
           ${canSpeak ? `<button class="btn ghost sm" data-a="hear">${I.vol} Écouter le texte</button>` : ''}
           <button class="btn orange" data-a="rec">${I.mic} M'enregistrer</button>
         </div>
+        <p class="muted mt1" style="font-size:13px">Micro : <b>${esc(MIC_MODES[micMode()])}</b> · <a href="#/progres">changer</a></p>
         <div class="mt2 hide" data-live><div class="meter"><i data-m style="width:0"></i></div><div class="row sb mt1"><b class="num" style="font-size:34px" data-c>0:00</b><span class="muted">cible ${s.dur} s</span></div><div class="card mt1" style="min-height:80px" data-tx><span class="muted">${canListen ? 'Parlez…' : 'Enregistrement en cours (la transcription automatique demande Chrome ou Edge).'}</span></div></div>
         <div data-res class="mt2"></div>
       </div>`;
@@ -122,7 +123,7 @@ function slides(body, params) {
           <div class="${m.fill <= 1 ? 'good' : 'warn'}"><b>${m.fill}</b><span>mots parasites</span></div>
           <div class="${m.je > jeRef ? 'warn' : 'good'}"><b>${m.je}</b><span>« je / mon / ma » (script : ${jeRef})</span></div>` : ''}
           <div><b>${r.pauses}</b><span>pauses marquées</span></div></div>
-          ${canListen && !heard ? '<p class="notice warn mt2">Aucune transcription reçue : la reconnaissance vocale de Chrome et Edge a besoin d\'Internet et du micro autorisé. Le chronométrage et l\'enregistrement restent valables.</p>' : ''}
+          ${!heard ? `<p class="notice warn mt2">${esc(silentNote(r))}</p>` : ''}
           ${r.blob ? `<audio controls class="mt2" style="width:100%" src="${URL.createObjectURL(r.blob)}"></audio>` : ''}
           ${m.missing && m.missing.length ? `<div class="card mt2"><span class="kicker">Mots clés du script non prononcés</span><div class="chips mt1">${m.missing.slice(0, 24).map(w => `<span class="chip">${esc(w)}</span>`).join('')}</div></div>` : ''}
           ${m.fill ? `<p class="muted mt1">Mots parasites : ${Object.entries(m.fillers).map(([w, c]) => `« ${esc(w)} » × ${c}`).join(', ')}. Remplacez-les par une pause.</p>` : ''}
@@ -244,7 +245,7 @@ function warm(body) {
     if (r) {
       const i = +r.dataset.rec, out = el.querySelector(`[data-o="${i}"]`);
       if (S && cur === i) { const res = await S.stop(); S = null; r.innerHTML = `${I.mic} À moi`; const ok = keywords(virelangues[i]); const said = new Set(tokens(res.text)); const pct = ok.length ? Math.round(ok.filter(w => said.has(w)).length / ok.length * 100) : 0; out.innerHTML = `Compris : « ${esc(res.text)} » · ${pct} % des mots reconnus · ${analyze(res.text, res.dur).wpm} mots/min`; }
-      else if (!S) { cur = i; r.innerHTML = `${I.stop} Stop`; out.textContent = 'À vous…'; S = listen({onText: t => out.textContent = t}); }
+      else if (!S) { cur = i; r.innerHTML = `${I.stop} Stop`; out.textContent = 'À vous…'; S = listen({onText: t => out.textContent = t, mode: 'transcribe'}); }
     }
   });
   return () => { if (S) S.stop(); stopSpeak(); };

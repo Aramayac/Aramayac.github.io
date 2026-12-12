@@ -1,6 +1,7 @@
 import {state, save, LESSONS, lessonScore, mastery, timeTotal, resetAll, exportData, importData} from '../store.js';
 import {h, esc, hms, toast, I, today} from '../ui.js';
 import QA from '../../data/qa.js';
+import {MIC_MODES, micMode, isMobile} from '../speech.js';
 
 const JOURJ = [
   'Noms du jury complétés sur les pages de garde (la date du 19/12/2026 est déjà en place).',
@@ -47,6 +48,8 @@ export function render(root) {
       <div class="card dark"><span class="kicker" style="color:#fff">Derniers conseils pour le jour J</span><ul class="keys mt1">${conseils.map(c => `<li style="border-color:#2a2a30">${esc(c)}</li>`).join('')}</ul></div>
     </div></div></section>
     <section class="sec alt"><div class="wrap"><span class="kicker">Réglages et sauvegarde</span>
+      <div class="field mt2" style="max-width:520px"><label>Micro${isMobile ? ' (sur ce téléphone)' : ''}</label><select class="input" data-mic>${Object.entries(MIC_MODES).map(([k, v]) => `<option value="${k}" ${(state.settings.micMode || 'auto') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <span class="muted" style="font-size:13px">Mode utilisé maintenant : <b data-micnow>${MIC_MODES[micMode()]}</b>. Sur téléphone, le micro ne peut faire qu'une chose à la fois : la transcription donne les mesures (débit, mots parasites, couverture du script), l'enregistrement permet de se réécouter.</span></div>
       <div class="row mt2"><label class="toggle"><input type="checkbox" data-s="voice" ${state.settings.voice ? 'checked' : ''}> Lecture à voix haute activée</label></div>
       <p class="muted mt1">Votre progression est enregistrée dans ce navigateur. Pour la transférer sur un autre appareil (téléphone, autre PC), exportez-la puis importez-la.</p>
       <div class="row mt1"><button class="btn ghost sm" data-a="exp">Exporter ma progression</button><label class="btn ghost sm">Importer<input type="file" accept="application/json" hidden data-imp></label><button class="btn ghost sm" data-a="reset">Tout remettre à zéro</button></div>
@@ -56,6 +59,7 @@ export function render(root) {
     const c = e.target.closest('[data-c]'); if (c) { state.checks[c.dataset.c] = c.checked; save(); }
     const n = e.target.closest('[data-note]'); if (n) { state.notes[n.dataset.note] = n.value; save(); toast('Noté.'); }
     const s = e.target.closest('[data-s]'); if (s) { state.settings[s.dataset.s] = s.checked; save(); }
+    const mc = e.target.closest('[data-mic]'); if (mc) { state.settings.micMode = mc.value; save(); el.querySelector('[data-micnow]').textContent = MIC_MODES[micMode()]; toast('Mode du micro enregistré.'); }
     const imp = e.target.closest('[data-imp]'); if (imp && imp.files[0]) { imp.files[0].text().then(t => { try { importData(t); } catch (err) { toast('Fichier invalide.'); } }); }
   });
   el.addEventListener('click', e => {

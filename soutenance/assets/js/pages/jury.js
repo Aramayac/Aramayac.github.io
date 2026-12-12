@@ -1,6 +1,6 @@
 import {state, save, rateCard, LESSONS} from '../store.js';
 import {h, esc, answerHTML, shuffle, toast, I, LV, mmss, md} from '../ui.js';
-import {listen, analyze, keywords, tokens, speak, stopSpeak, canListen, canSpeak} from '../speech.js';
+import {listen, analyze, keywords, tokens, speak, stopSpeak, canListen, canSpeak, silentNote, micMode, MIC_MODES} from '../speech.js';
 import {hasAI as hasKey, search, ask, systemPrompt, contextBlock, parseJSON, settingsPanel} from '../ai.js';
 import {lessonQA} from './learn.js';
 import QA from '../../data/qa.js';
@@ -22,6 +22,7 @@ export function render(root, _, params) {
         <div class="field"><label>Temps de réponse</label><select class="input" data-t>${[[45, '45 s'], [60, '1 min'], [90, '1 min 30'], [120, '2 min']].map(([v, t]) => `<option value="${v}" ${v === 60 ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label>Réponse</label><select class="input" data-o><option value="1" ${canListen ? 'selected' : ''} ${canListen ? '' : 'disabled'}>À l'oral (micro)</option><option value="0" ${canListen ? '' : 'selected'}>À l'écrit</option></select></div>
       </div>
+      <p class="muted" style="font-size:13px">Micro : <b>${esc(MIC_MODES[micMode()])}</b> · <a href="#/progres">changer</a></p>
       <div class="row"><label class="toggle"><input type="checkbox" data-v ${cfg.voice ? 'checked' : ''} ${canSpeak ? '' : 'disabled'}> Le jury lit la question à voix haute</label></div>
       ${!canListen ? '<p class="notice warn mt2">La reconnaissance vocale fonctionne dans Chrome ou Edge. Ici, vous répondrez à l\'écrit (l\'enregistrement audio reste possible si le micro est autorisé).</p>' : ''}
       <div class="row mt3"><button class="btn orange" data-go>${I.mic} Commencer la simulation</button>${hasKey() ? '<span class="tag" style="color:var(--green)">Correction par IA libre active</span>' : `<button class="btn ghost" data-ai>${I.spark} Activer la correction par IA libre</button>`}</div>
@@ -112,7 +113,7 @@ function session(root, qs, cfg) {
         ${cfg.oral ? `<div class="${a.wpm >= 110 && a.wpm <= 160 ? 'good' : 'warn'}"><b>${a.wpm || '–'}</b><span>mots / minute</span></div><div class="${a.fill <= 2 ? 'good' : 'warn'}"><b>${a.fill}</b><span>mots parasites</span></div>` : ''}
         ${text.trim() ? `<div class="${a.je ? 'warn' : 'good'}"><b>${a.je}</b><span>« je », « mon », « ma » sur le travail ?</span></div>` : ''}
       </div>
-      ${cfg.oral && s && !text.trim() ? '<p class="notice warn mt2">Aucune transcription reçue. Si vous avez parlé, la reconnaissance vocale (Chrome, Edge) a sans doute besoin d\'Internet ou de l\'autorisation du micro. Réécoutez-vous et évaluez-vous vous-même ci-dessous.</p>' : ''}
+      ${cfg.oral && s && !text.trim() ? `<p class="notice warn mt2">${esc(silentNote(s))}</p>` : ''}
       ${url ? `<div class="mt2"><span class="kicker">Réécoutez-vous</span><audio controls src="${url}" class="mt1" style="width:100%"></audio></div>` : ''}
       <div class="grid g2 mt2">
         <div class="card"><span class="kicker">Votre réponse</span><p class="mt1">${text.trim() ? esc(text) : '<span class="muted">(aucune réponse)</span>'}</p>

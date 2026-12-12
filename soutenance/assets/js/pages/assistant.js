@@ -67,7 +67,7 @@ export function render(root, _, params) {
     if (a === 'send') send();
     if (a === 'set') settingsPanel(status);
     if (a === 'clear') { conv.length = 0; chat.innerHTML = ''; stopSpeak(); }
-    if (a === 'mic') { const b = e.target.closest('[data-a]'); if (!S) { b.style.background = 'var(--orange)'; S = listen({onText: t => inp.value = t}); } else { const r = await S.stop(); S = null; b.style.background = ''; inp.value = r.text; inp.focus(); } }
+    if (a === 'mic') { const b = e.target.closest('[data-a]'); if (!S) { b.style.background = 'var(--orange)'; S = listen({onText: t => inp.value = t, mode: 'transcribe'}); } else { const r = await S.stop(); S = null; b.style.background = ''; inp.value = r.text; inp.focus(); } }
   });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(200, inp.scrollHeight) + 'px'; });
