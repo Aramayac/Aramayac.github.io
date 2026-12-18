@@ -1,16 +1,19 @@
 // État local (navigateur uniquement) : progression, temps d'étude, réglages.
+import lessons0 from '../data/lessons0.js';
 import lessons1 from '../data/lessons1.js';
 import lessons2 from '../data/lessons2.js';
 import lessons3 from '../data/lessons3.js';
 import {today} from './ui.js';
 
-export const LESSONS = [...lessons1, ...lessons2, ...lessons3];
+export const LESSONS = [...lessons0, ...lessons1, ...lessons2, ...lessons3];
 export const CHAPTERS = [
+  {n: 0, t: 'Les bases', s: 'OSI, adresses, sous-réseaux, VLAN, services, sécurité, virtualisation'},
   {n: 1, t: 'Introduction générale', s: 'Contexte, problématique, objectifs, notions, comparatif'},
   {n: 2, t: 'Conception et déploiement', s: 'Architecture, adressage, CARP, règles, VLAN, DMZ, AD'},
   {n: 3, t: 'Sécurisation, supervision, évaluation', s: 'Suricata, Zabbix, audit, durcissement, limites, coût'},
   {n: 4, t: 'Conclusion', s: 'Réponse à la problématique et perspectives'}
 ];
+export const chLabel = n => n === 0 ? 'Les bases' : n < 4 ? 'Chapitre ' + n : 'Conclusion';
 export const DEFENSE = new Date('2026-12-19T08:00:00');
 
 const KEY = 'arama-soutenance-v1';

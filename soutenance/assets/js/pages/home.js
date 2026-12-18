@@ -69,7 +69,7 @@ export function render(root) {
   <section class="sec"><div class="wrap">
     <div class="head"><div><span class="kicker">Par chapitre</span><h2 class="mt1">Où j'en suis.</h2></div></div>
     <div class="grid g4">${CHAPTERS.map(c => { const ls = LESSONS.filter(l => l.ch === c.n); const v = Math.round(ls.reduce((a, l) => a + lessonScore(l.id), 0) / ls.length); return `
-      <a class="card link" href="#/apprendre?ch=${c.n}"><span class="no">${c.n < 4 ? 'CHAPITRE ' + c.n : 'FIN'}</span><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p><div class="row sb mt2"><span class="num" style="font-size:28px">${v}%</span><span class="muted">${ls.length} leçons</span></div><div class="bar"><i style="width:${v}%"></i></div></a>`; }).join('')}</div>
+      <a class="card link" href="#/apprendre?ch=${c.n}"><span class="no">${c.n === 0 ? 'LES BASES' : c.n < 4 ? 'CHAPITRE ' + c.n : 'FIN'}</span><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p><div class="row sb mt2"><span class="num" style="font-size:28px">${v}%</span><span class="muted">${ls.length} leçons</span></div><div class="bar"><i style="width:${v}%"></i></div></a>`; }).join('')}</div>
   </div></section>
 
   <section class="sec ink"><div class="wrap">

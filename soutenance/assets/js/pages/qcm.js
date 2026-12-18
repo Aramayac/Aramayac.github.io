@@ -1,4 +1,4 @@
-import {state, save, clearRecall, LESSONS, CHAPTERS, lessonState} from '../store.js';
+import {state, save, clearRecall, LESSONS, CHAPTERS, chLabel, lessonState} from '../store.js';
 import {h, esc, toast, I} from '../ui.js';
 import {build, SOURCES} from '../qgen.js';
 
@@ -16,7 +16,7 @@ export function render(root, _, params) {
       <p class="lead">Choisissez les sources, le nombre de questions et, si vous voulez de la pression, un chrono de 20 secondes par question. Toutes les questions sont tirées du mémoire et de ses documents.</p></div></section>
     <section class="sec"><div class="wrap" style="max-width:900px">
       <div class="field"><label>Sources</label><div class="chips" data-src>${SOURCES.map(s => `<button class="chip" data-s="${s.id}">${s.t} <span class="n">${s.n()}</span></button>`).join('')}</div></div>
-      <div class="field"><label>Chapitres (pour les leçons)</label><div class="chips" data-ch>${CHAPTERS.map(c => `<button class="chip" data-c="${c.n}">${c.n < 4 ? 'Chapitre ' + c.n : 'Conclusion'}</button>`).join('')}</div></div>
+      <div class="field"><label>Chapitres (pour les leçons)</label><div class="chips" data-ch>${CHAPTERS.map(c => `<button class="chip" data-c="${c.n}">${chLabel(c.n)}</button>`).join('')}</div></div>
       <div class="field"><label>Nombre de questions</label><div class="chips" data-n>${[10, 20, 40, 80].map(n => `<button class="chip" data-v="${n}">${n}</button>`).join('')}</div></div>
       <label class="toggle"><input type="checkbox" data-t> Chrono de 20 secondes par question</label>
       <div class="row mt3"><button class="btn orange" data-go>${I.play} Commencer</button><button class="btn ghost" data-mix>Examen blanc : tout mélanger, 40 questions</button></div>

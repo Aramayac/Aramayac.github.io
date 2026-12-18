@@ -1,4 +1,4 @@
-import {LESSONS, CHAPTERS, lessonState, lessonScore, markLevel, save, scheduleRecall, rateCard} from '../store.js';
+import {LESSONS, CHAPTERS, chLabel, lessonState, lessonScore, markLevel, save, scheduleRecall, rateCard} from '../store.js';
 import {h, esc, figModal, answerHTML, shuffle, toast, I, LV} from '../ui.js';
 import {noteStudied} from '../timer.js';
 import {speak, stopSpeak, canSpeak} from '../speech.js';
@@ -18,15 +18,15 @@ export const lessonQA = id => (QMAP[id] || []).flatMap(([p, s]) => QA.qs.filter(
 
 export function render(root, [id], params) {
   if (id) return lesson(root, id);
-  const ch = params.ch ? +params.ch : null;
+  const ch = params.ch != null && params.ch !== '' ? +params.ch : null;
   root.append(h(`<div class="fade">
     <section class="pagehead"><div class="wrap">
       <span class="kicker">01 · Apprendre</span><h1>Le mémoire, leçon par leçon.</h1>
       <p class="lead">Chaque leçon existe en trois niveaux. <b>Simple</b> : comme si vous l'expliquiez à quelqu'un qui ne connaît rien à l'informatique. <b>Technique</b> : le vocabulaire exact. <b>Ingénieur</b> : les chiffres, les preuves, les limites et les pièges du jury.</p>
-      <div class="chips mt2">${['<a class="chip ' + (!ch ? 'on' : '') + '" href="#/apprendre">Tout</a>', ...CHAPTERS.map(c => `<a class="chip ${ch === c.n ? 'on' : ''}" href="#/apprendre?ch=${c.n}">${c.n < 4 ? 'Chapitre ' + c.n : 'Conclusion'}</a>`)].join('')}</div>
+      <div class="chips mt2">${['<a class="chip ' + (ch === null ? 'on' : '') + '" href="#/apprendre">Tout</a>', ...CHAPTERS.map(c => `<a class="chip ${ch === c.n ? 'on' : ''}" href="#/apprendre?ch=${c.n}">${chLabel(c.n)}</a>`)].join('')}</div>
     </div></section>
-    <section class="sec">${CHAPTERS.filter(c => !ch || c.n === ch).map(c => `
-      <div class="wrap" style="margin-bottom:36px"><div class="head"><div><span class="kicker">${c.n < 4 ? 'Chapitre ' + c.n : 'Fin'}</span><h2 class="mt1">${esc(c.t)}</h2></div></div>
+    <section class="sec">${CHAPTERS.filter(c => ch === null || c.n === ch).map(c => `
+      <div class="wrap" style="margin-bottom:36px"><div class="head"><div><span class="kicker">${c.n === 0 ? 'Avant le mémoire' : c.n < 4 ? 'Chapitre ' + c.n : 'Fin'}</span><h2 class="mt1">${esc(c.t)}</h2></div></div>
       <div class="grid lessonlist">${LESSONS.filter(l => l.ch === c.n).map(l => { const s = lessonScore(l.id); const L = lessonState(l.id); return `
         <a class="card link" href="#/apprendre/${l.id}">
           <span class="ref">${esc(l.ref.split(' ')[0])}</span>
@@ -47,7 +47,7 @@ function lesson(root, id) {
   const qs = lessonQA(id);
   const el = h(`<div class="fade">
     <section class="pagehead"><div class="wrap">
-      <a class="crumb" href="#/apprendre?ch=${L.ch}">← ${L.ch < 4 ? 'Chapitre ' + L.ch : 'Conclusion'} · leçon ${i + 1} sur ${LESSONS.length}</a>
+      <a class="crumb" href="#/apprendre?ch=${L.ch}">← ${chLabel(L.ch)} · leçon ${i + 1} sur ${LESSONS.length}</a>
       <p class="kicker mt2">Section ${esc(L.ref)}</p><h1>${esc(L.t)}</h1><p class="lead">${esc(L.sum)}</p>
       <div class="row mt2"><div class="lvls" role="tablist">
         <button data-lv="simple">Simple<small>sans connaissances</small></button>
