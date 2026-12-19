@@ -18,7 +18,7 @@ export function render(root, _, params) {
   let tab = params.t || 'slides';
   const el = h(`<div class="fade">
     <section class="pagehead"><div class="wrap"><span class="kicker">08 · Oral et script</span><h1>Parler avec aisance.</h1>
-      <p class="lead">Votre présentation de 30 diapositives (environ ${Math.round(TOTAL / 60)} minutes au débit posé de 130 mots par minute), avec le script exact, le minutage, l'enregistrement de votre voix et les mesures : débit, mots parasites, pauses, part du script réellement dite.</p>
+      <p class="lead">Votre présentation de ${SCRIPT.length} diapositives (environ ${Math.round(TOTAL / 60)} minutes au débit posé de 130 mots par minute), avec le script exact, le minutage, l'enregistrement de votre voix et les mesures : débit, mots parasites, pauses, part du script réellement dite.</p>
       <div class="row mt2" data-ver><span class="muted" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Version du script</span><button class="chip" data-v="v9">v10 · « nous » pour le travail (demandée par l'établissement)</button><button class="chip" data-v="v8">v8 · tout au « je »</button></div>
       <div class="chips mt2" data-tabs>${TABS.map(([k, t]) => `<button class="chip" data-t="${k}">${t}</button>`).join('')}</div></div></section>
     <div data-body></div></div>`);
@@ -55,9 +55,9 @@ function maskText(text, level) {
 }
 
 function slides(body, params) {
-  let n = Math.min(30, Math.max(1, +params.s || 1)), level = 0, S = null;
+  let n = Math.min(SCRIPT.length, Math.max(1, +params.s || 1)), level = 0, S = null;
   const el = h(`<section class="sec"><div class="wrap">
-    <div style="overflow-x:auto;padding-bottom:8px"><div class="row" style="flex-wrap:nowrap;gap:8px" data-strip>${SCRIPT.map(s => `<button data-n="${s.n}" style="border:2px solid transparent;padding:0;background:none;cursor:pointer;flex:0 0 auto;position:relative" title="${esc(s.t)}"><img src="${img(s.n)}" width="128" height="72" loading="lazy" alt="Diapositive ${s.n}" style="width:128px;height:72px;object-fit:cover"><span style="position:absolute;left:4px;top:4px;background:var(--fg);color:var(--bg);font-size:11px;font-weight:700;padding:1px 5px">${s.n}${(state.oral.slides[s.n]?.reps || 0) >= 2 ? ' ✓' : ''}</span></button>`).join('')}</div></div>
+    <div style="overflow-x:auto;padding-bottom:8px"><div class="row" style="flex-wrap:nowrap;gap:8px" data-strip>${SCRIPT.map(s => `<button data-n="${s.n}" style="border:2px solid transparent;padding:0;background:none;cursor:pointer;flex:0 0 auto;position:relative" title="${esc(s.t)}"><img src="${img(s.im || s.n)}" width="128" height="72" loading="lazy" alt="Diapositive ${s.n}" style="width:128px;height:72px;object-fit:cover"><span style="position:absolute;left:4px;top:4px;background:var(--fg);color:var(--bg);font-size:11px;font-weight:700;padding:1px 5px">${s.n}${(state.oral.slides[s.n]?.reps || 0) >= 2 ? ' ✓' : ''}</span></button>`).join('')}</div></div>
     <div class="stage mt2" data-stage></div></div></section>`);
   body.append(el);
   const stage = el.querySelector('[data-stage]');
@@ -67,8 +67,8 @@ function slides(body, params) {
     el.querySelector(`[data-strip] button[data-n="${n}"]`)?.scrollIntoView({block: 'nearest', inline: 'center'});
     const text = s.say.join('\n\n');
     stage.innerHTML = `<div>
-        <img class="slide" src="${img(n)}" alt="Diapositive ${n} : ${esc(s.t)}">
-        <div class="row sb mt1"><button class="btn ghost sm" data-a="prev" ${n === 1 ? 'disabled' : ''}>${I.back} Précédente</button><span class="muted">${esc(s.part)}</span><button class="btn ghost sm" data-a="next" ${n === 30 ? 'disabled' : ''}>Suivante ${I.arrow}</button></div>
+        <img class="slide" src="${img(s.im || n)}" alt="Diapositive ${n} : ${esc(s.t)}">
+        <div class="row sb mt1"><button class="btn ghost sm" data-a="prev" ${n === 1 ? 'disabled' : ''}>${I.back} Précédente</button><span class="muted">${esc(s.part)}</span><button class="btn ghost sm" data-a="next" ${n === SCRIPT.length ? 'disabled' : ''}>Suivante ${I.arrow}</button></div>
         ${s.shows ? `<p class="mt2"><b>À l'écran.</b> ${esc(s.shows)}</p>` : ''}
         ${s.ex ? `<div class="analog mt1"><b>Image concrète</b>${esc(s.ex)}</div>` : ''}
         ${s.tip ? `<p><b>Conseil.</b> ${esc(s.tip)}</p>` : ''}
@@ -100,7 +100,7 @@ function slides(body, params) {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     const s = SCRIPT[n - 1];
     if (a === 'prev' && n > 1 && !S) { n--; level = 0; draw(); }
-    if (a === 'next' && n < 30 && !S) { n++; level = 0; draw(); }
+    if (a === 'next' && n < SCRIPT.length && !S) { n++; level = 0; draw(); }
     if (a === 'hear') speak(s.say.join(' ') + (s.tr ? ' ' + s.tr : ''), {rate: 1});
     if (a === 'rec') {
       const btn = e.target.closest('[data-a]'); const live = stage.querySelector('[data-live]');
@@ -158,9 +158,9 @@ function run(body) {
       <div class="rbot"><button class="btn ghost" data-p>${I.back} Précédente</button><button class="btn orange" data-n>Suivante ${I.arrow}</button></div></div>`);
     document.body.append(ov);
     const draw = () => {
-      const s = SCRIPT[i]; ov.querySelector('[data-i]').textContent = `${i + 1} / 30 · ${s.t}`;
-      ov.querySelector('[data-img]').src = img(s.n); const nx = SCRIPT[i + 1]; ov.querySelector('[data-nx]').src = nx ? img(nx.n) : ''; ov.querySelector('[data-nx]').style.visibility = nx ? 'visible' : 'hidden';
-      ov.querySelector('[data-tgt]').textContent = `cible ${s.dur} s` + ([10, 22, 30].includes(s.n) ? ` · point de contrôle : fin vers ${mmss(cum(i))}` : '');
+      const s = SCRIPT[i]; ov.querySelector('[data-i]').textContent = `${i + 1} / ${SCRIPT.length} · ${s.t}`;
+      ov.querySelector('[data-img]').src = img(s.im || s.n); const nx = SCRIPT[i + 1]; ov.querySelector('[data-nx]').src = nx ? img(nx.im || nx.n) : ''; ov.querySelector('[data-nx]').style.visibility = nx ? 'visible' : 'hidden';
+      ov.querySelector('[data-tgt]').textContent = `cible ${s.dur} s` + ([10, 22, 30].includes(s.n) && SCRIPT === S8 || [10, 22, 31].includes(s.n) && SCRIPT !== S8 ? ` · point de contrôle : fin vers ${mmss(cum(i))}` : '');
       ov.querySelector('[data-notes]').innerHTML = showNotes ? s.say.map(p => `<p>${esc(p)}</p>`).join('') + (s.tr ? `<p class="tr">${esc(s.tr)}</p>` : '') : '';
     };
     const go = d => { const now = Date.now(); per[i] = (per[i] || 0) + (now - ts) / 1000; ts = now; i = Math.max(0, Math.min(29, i + d)); draw(); };
